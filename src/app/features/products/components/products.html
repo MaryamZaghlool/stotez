@@ -5,31 +5,31 @@
     <div class="row mb-3">
 
         <div class="col-md-4">
-            <input class="form-control" type="text" placeholder="Search..."
-                (input)="search($any($event.target).value)" />
+            <input #searchInput class="form-control" type="text" placeholder="Search..."
+                (input)="search(searchInput.value)" />
         </div>
 
         <div class="col-md-3">
-            <select class="form-select" (change)="changeCategory($any($event.target).value)">
+            <select #categorySelect class="form-select" (change)="changeCategory(categorySelect.value)">
                 <option value="">All Categories</option>
-                <option>beauty</option>
-                <option>fragrances</option>
-                <option>furniture</option>
-                <option>groceries</option>
+                @for (cat of categories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+                }
             </select>
         </div>
 
         <div class="col-md-3">
-            <select class="form-select" (change)="changeStatus($any($event.target).value)">
+            <select #statusSelect class="form-select" (change)="changeStatus(statusSelect.value)">
                 <option value="">All Status</option>
-                <option>In Stock</option>
-                <option>Low Stock</option>
+                @for (st of statuses; track st) {
+                <option [value]="st">{{ st }}</option>
+                }
             </select>
         </div>
 
         <div class="col-md-2">
             <button class="btn btn-primary w-100" (click)="sortProducts()">
-                Sort
+                {{ isSorted ? 'Unsort' : 'Sort by Price' }}
             </button>
         </div>
 
@@ -44,38 +44,44 @@
     @if(!loading()){
     <table class="table table-bordered">
         <thead>
-
             <tr>
-
                 <th>Name</th>
-
                 <th>Category</th>
-
                 <th>Price</th>
-
                 <th>Status</th>
-
             </tr>
-
         </thead>
-
         <tbody>
-
-            @for (product of filteredProducts(); track $index) {
+            @for (product of filteredProducts(); track product.id) {
             <tr>
-
                 <td>{{product.title}}</td>
-
                 <td>{{product.category}}</td>
-
                 <td>{{product.price}}</td>
-
                 <td>{{product.availabilityStatus}}</td>
-
+            </tr>
+            } @empty {
+            <tr>
+                <td colspan="4" class="text-center">No products found</td>
             </tr>
             }
         </tbody>
-
     </table>
+
+    <!-- Pagination Controls -->
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+        <button class="btn btn-outline-primary" 
+                [disabled]="currentPage() === 1 || loading()" 
+                (click)="prevPage()">
+            Previous
+        </button>
+
+        <span>Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages }}</strong></span>
+
+        <button class="btn btn-outline-primary" 
+                [disabled]="(currentPage() * pageSize()) >= totalProducts() || loading()" 
+                (click)="nextPage()">
+            Next
+        </button>
+    </div>
     }
 </div>

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, OnInit } from '@angular/core';
 import { ProductService } from '../Services/products';
 import { Product } from '../model/prodect.model';
 import { finalize } from 'rxjs';
@@ -9,82 +9,115 @@ import { finalize } from 'rxjs';
   templateUrl: './products.html',
   styleUrl: './products.css'
 })
-export class ProductsComponent {
+export class ProductsComponent implements OnInit {
 
   products = signal<Product[]>([]);
-
-  filteredProducts = signal<Product[]>([])
-
+  filteredProducts = signal<Product[]>([]);
   loading = signal(false);
 
   searchText = '';
-
   category = '';
-
   status = '';
+  isSorted = false;
+
+  // Pagination Signals
+  currentPage = signal(1);
+  pageSize = signal(10);
+  totalProducts = signal(0);
+
+  categories: string[] = [];
+  statuses: string[] = ['In Stock', 'Low Stock'];
 
   constructor(private service: ProductService) { }
 
   ngOnInit() {
+    this.fetchCategoryList();
+    this.loadProducts();
+  }
 
+  // جلب الأقسام ديناميكياً من الـ API
+  fetchCategoryList() {
+    this.service.getCategoryList().subscribe((res: any) => {
+      this.categories = res;
+    });
+  }
+
+  // الدالة الرئيسية لجلب البيانات من الـ Server حسب الفلتر والـ Pagination
+  loadProducts() {
     this.loading.set(true);
+    const skip = (this.currentPage() - 1) * this.pageSize();
 
-    this.service.getProducts()
-      .pipe(
-        finalize(() => this.loading.set(false))
-      )
-      .subscribe((res: any) => {
+    let request$;
 
-        this.products.set(res.products);
+    if (this.searchText.trim() !== '') {
+      request$ = this.service.searchProducts(this.searchText);
+    } else if (this.category !== '') {
+      request$ = this.service.getProductsByCategory(this.category);
+    } else if (this.isSorted) {
+      request$ = this.service.getSortedProducts('price', 'asc');
+    } else {
+      request$ = this.service.getProducts(this.pageSize(), skip);
+    }
 
-        this.filteredProducts.set(res.products);
-        console.log(res.products)
-        console.log(this.filteredProducts());
+    request$.pipe(
+      finalize(() => this.loading.set(false))
+    ).subscribe((res: any) => {
+      this.products.set(res.products);
+      this.totalProducts.set(res.total || res.products.length);
+      this.applyClientStatusFilter();
+    });
+  }
 
-      });
-
+  // فلترة الـ Status محلياً (لأن الـ API لا يوفر Endpoint لها)
+  private applyClientStatusFilter() {
+    if (this.status !== '') {
+      this.filteredProducts.set(
+        this.products().filter((p: Product) => p.availabilityStatus === this.status)
+      );
+    } else {
+      this.filteredProducts.set(this.products());
+    }
   }
 
   search(value: string) {
     this.searchText = value;
-    this.applyFilters()
+    this.currentPage.set(1);
+    this.loadProducts();
   }
 
   changeCategory(category: string) {
     this.category = category;
-    this.applyFilters()
+    this.currentPage.set(1);
+    this.loadProducts();
   }
 
   changeStatus(status: string) {
     this.status = status;
-    this.applyFilters()
-  }
-
-  private applyFilters(): void {
-    this.filteredProducts.set(
-      this.products().filter((product: Product) => {
-        const matchedSearch = this.searchText === '' ||
-          product.title.toLowerCase().includes(this.searchText.toLowerCase())
-
-        const matchedCategory =
-          this.category === '' ||
-          product.category === this.category
-
-        const matchedStatus =
-          this.status === '' ||
-          product.availabilityStatus === this.status
-
-        return matchedSearch && matchedCategory && matchedStatus
-      })
-    )
+    this.applyClientStatusFilter();
   }
 
   sortProducts() {
-
-    this.filteredProducts.set(
-      this.filteredProducts().sort((a, b) => a.price - b.price)
-    )
-
+    this.isSorted = !this.isSorted;
+    this.loadProducts();
   }
 
+  // أزرار الصفحة
+  nextPage() {
+    if ((this.currentPage() * this.pageSize()) < this.totalProducts()) {
+      this.currentPage.update(p => p + 1);
+      this.loadProducts();
+    }
+  }
+
+  prevPage() {
+    if (this.currentPage() > 1) {
+      this.currentPage.update(p => p - 1);
+      this.loadProducts();
+    }
+  }
+
+  // حساب إجمالي الصفحات للـ UI
+  get totalPages(): number {
+    return Math.ceil(this.totalProducts() / this.pageSize()) || 1;
+  }
 }
