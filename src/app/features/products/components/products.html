@@ -4,33 +4,44 @@
 
     <div class="row mb-3">
 
-        <div class="col-md-4">
+        <div class="col-md-3">
             <input class="form-control" type="text" placeholder="Search..."
                 (input)="search($any($event.target).value)" />
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select class="form-select" (change)="changeCategory($any($event.target).value)">
                 <option value="">All Categories</option>
-                <option>beauty</option>
-                <option>fragrances</option>
-                <option>furniture</option>
-                <option>groceries</option>
-            </select>
-        </div>
-
-        <div class="col-md-3">
-            <select class="form-select" (change)="changeStatus($any($event.target).value)">
-                <option value="">All Status</option>
-                <option>In Stock</option>
-                <option>Low Stock</option>
+                @for (cat of categories; track cat) {
+                <option>{{cat}}</option>
+                }
             </select>
         </div>
 
         <div class="col-md-2">
-            <button class="btn btn-primary w-100" (click)="sortProducts()">
-                Sort
-            </button>
+            <select class="form-select" (change)="changeStatus($any($event.target).value)">
+                <option value="">All Status</option>
+                @for (stat of statuses; track stat) {
+                <option>{{stat}}</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-5">
+            <div class="btn-group w-100" role="group">
+                <button class="btn btn-primary" (click)="sortProducts()">
+                    Sort by Price
+                </button>
+                <button class="btn btn-secondary" (click)="sortProductsByTitle('asc')">
+                    A-Z
+                </button>
+                <button class="btn btn-secondary" (click)="sortProductsByTitle('desc')">
+                    Z-A
+                </button>
+                <button class="btn btn-info" (click)="loadSortedFromAPI()">
+                    API Sort
+                </button>
+            </div>
         </div>
 
     </div>
@@ -41,7 +52,13 @@
     </div>
     }
 
-    @if(!loading()){
+    @if(!loading() && filteredProducts().length === 0) {
+    <div class="text-center mt-5">
+        <p>No products found matching your criteria.</p>
+    </div>
+    }
+
+    @if(!loading() && filteredProducts().length > 0) {
     <table class="table table-bordered">
         <thead>
 
@@ -61,7 +78,7 @@
 
         <tbody>
 
-            @for (product of filteredProducts(); track $index) {
+            @for (product of paginatedProducts(); track $index) {
             <tr>
 
                 <td>{{product.title}}</td>
@@ -77,5 +94,36 @@
         </tbody>
 
     </table>
+    }
+
+    @if(!loading() && filteredProducts().length > 0) {
+    <div class="row mt-3">
+        <div class="col-md-3">
+            <select class="form-select" (change)="changeItemsPerPage($any($event.target).value)">
+                <option value="5">5 per page</option>
+                <option value="10">10 per page</option>
+                <option value="20">20 per page</option>
+                <option value="50">50 per page</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 text-center">
+            <span>Showing {{getDisplayRange().start}} to {{getDisplayRange().end}} of {{filteredProducts().length}} items</span>
+        </div>
+
+        <div class="col-md-3">
+            <div class="btn-group w-100" role="group">
+                <button class="btn btn-secondary" (click)="previousPage()" [disabled]="currentPage() === 1">Previous</button>
+                
+                @for (page of getPaginationArray(); track page) {
+                <button class="btn" [class.btn-primary]="page === currentPage()" 
+                        [class.btn-outline-primary]="page !== currentPage()"
+                        (click)="changePage(page)">{{page}}</button>
+                }
+                
+                <button class="btn btn-secondary" (click)="nextPage()" [disabled]="currentPage() === totalPages()">Next</button>
+            </div>
+        </div>
+    </div>
     }
 </div>
