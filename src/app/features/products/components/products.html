@@ -6,11 +6,11 @@
 
         <div class="col-md-3">
             <input class="form-control" type="text" placeholder="Search..."
-                (input)="search($any($event.target).value)" />
+                (input)="search($event)" />
         </div>
 
         <div class="col-md-2">
-            <select class="form-select" (change)="changeCategory($any($event.target).value)">
+            <select class="form-select" (change)="changeCategory($event)">
                 <option value="">All Categories</option>
                 @for (cat of categories; track cat) {
                 <option>{{cat}}</option>
@@ -19,7 +19,7 @@
         </div>
 
         <div class="col-md-2">
-            <select class="form-select" (change)="changeStatus($any($event.target).value)">
+            <select class="form-select" (change)="changeStatus($event)">
                 <option value="">All Status</option>
                 @for (stat of statuses; track stat) {
                 <option>{{stat}}</option>
@@ -99,7 +99,7 @@
     @if(!loading() && filteredProducts().length > 0) {
     <div class="row mt-3">
         <div class="col-md-3">
-            <select class="form-select" (change)="changeItemsPerPage($any($event.target).value)">
+            <select class="form-select" (change)="changeItemsPerPage($event)">
                 <option value="5">5 per page</option>
                 <option value="10">10 per page</option>
                 <option value="20">20 per page</option>

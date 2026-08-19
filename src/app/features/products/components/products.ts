@@ -51,22 +51,31 @@ export class ProductsComponent {
     return Math.ceil(this.filteredProducts().length / this.itemsPerPage());
   });
 
-  search(value: string) {
+  search(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
     this.searchText = value;
     this.currentPage.set(1); // Reset to first page on search
     this.applyFilters();
   }
 
-  changeCategory(category: string) {
-    this.category = category;
+  changeCategory(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.category = value;
     this.currentPage.set(1); // Reset to first page on category change
     this.applyFilters();
   }
 
-  changeStatus(status: string) {
-    this.status = status;
+  changeStatus(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.status = value;
     this.currentPage.set(1); // Reset to first page on status change
     this.applyFilters();
+  }
+
+  changeItemsPerPage(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.itemsPerPage.set(Number(value));
+    this.currentPage.set(1); // Reset to first page when changing items per page
   }
 
   private applyFilters(): void {
@@ -103,7 +112,7 @@ export class ProductsComponent {
 
   loadSortedFromAPI() {
     this.loading.set(true);
-    this.service.getProductsSorted('title', 'asc')
+    this.service.getProducts({ sortBy: 'title', order: 'asc' })
       .pipe(
         finalize(() => this.loading.set(false))
       )
@@ -130,11 +139,6 @@ export class ProductsComponent {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.set(this.currentPage() + 1);
     }
-  }
-
-  changeItemsPerPage(items: string) {
-    this.itemsPerPage.set(Number(items));
-    this.currentPage.set(1); // Reset to first page when changing items per page
   }
 
   getPaginationArray(): number[] {
