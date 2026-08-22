@@ -5,12 +5,11 @@
     <div class="row mb-3">
 
         <div class="col-md-4">
-            <input class="form-control" type="text" placeholder="Search..."
-                (input)="search($any($event.target).value)" />
+            <input class="form-control" type="text" placeholder="Search..." (input)="search($event)" />
         </div>
 
         <div class="col-md-3">
-            <select class="form-select" (change)="changeCategory($any($event.target).value)">
+            <select class="form-select" (change)="changeCategory($event)">
                 <option value="">All Categories</option>
                 <option>beauty</option>
                 <option>fragrances</option>
@@ -20,7 +19,7 @@
         </div>
 
         <div class="col-md-3">
-            <select class="form-select" (change)="changeStatus($any($event.target).value)">
+            <select class="form-select" (change)="changeStatus($event)">
                 <option value="">All Status</option>
                 <option>In Stock</option>
                 <option>Low Stock</option>
@@ -77,5 +76,22 @@
         </tbody>
 
     </table>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center align-items-center gap-3 mt-4 mb-4">
+
+        <button class="btn btn-outline-primary" [disabled]="skip === 0" (click)="previousPage()">
+            Previous
+        </button>
+
+        <span>
+            Page {{ (skip / limit) + 1 }}
+        </span>
+
+        <button class="btn btn-outline-primary" [disabled]="skip + limit >= total" (click)="nextPage()">
+            Next
+        </button>
+
+    </div>
     }
 </div>
