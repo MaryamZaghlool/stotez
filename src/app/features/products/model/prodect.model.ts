@@ -5,3 +5,10 @@ export interface Product {
     price: number;
     availabilityStatus: string;
 }
+
+export interface ProductsResponse {
+    products: Product[];
+    total: number;
+    skip: number;
+    limit: number;
+}
